@@ -15,6 +15,7 @@ struct WorkoutControlView: View {
     @Environment(WatchWorkoutSession.self) private var session
 
     @State private var showingEndConfirmation = false
+    @ScaledMetric(relativeTo: .largeTitle) private var elapsedSize: CGFloat = 40
 
     var body: some View {
         VStack(spacing: 16) {
@@ -62,7 +63,9 @@ struct WorkoutControlView: View {
         VStack(spacing: 12) {
             // Elapsed time
             Text(healthManager.formattedElapsedTime)
-                .font(.system(size: 40, weight: .bold, design: .monospaced))
+                .font(.system(size: elapsedSize, weight: .bold, design: .monospaced))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(.green)
 
             // Status indicator
@@ -70,6 +73,7 @@ struct WorkoutControlView: View {
                 Circle()
                     .fill(healthManager.isPaused ? .orange : .green)
                     .frame(width: 8, height: 8)
+                    .accessibilityHidden(true)
 
                 Text(healthManager.isPaused ? "Paused" : "Active")
                     .font(.caption)
@@ -88,6 +92,7 @@ struct WorkoutControlView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(healthManager.isPaused ? .green : .orange)
+                .accessibilityLabel(healthManager.isPaused ? "Resume workout" : "Pause workout")
 
                 // End
                 Button(action: { showingEndConfirmation = true }) {
@@ -97,6 +102,7 @@ struct WorkoutControlView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(.red)
+                .accessibilityLabel("End workout")
             }
         }
     }

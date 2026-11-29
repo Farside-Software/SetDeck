@@ -48,10 +48,10 @@ struct MainView: View {
                     achievementManager.dismissCelebration()
                 }
                 .zIndex(100)
-                .transition(.opacity)
+                .motionSafeTransition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.3), value: achievementManager.pendingCelebration != nil)
+        .motionSafeAnimation(.easeInOut(duration: 0.3), value: achievementManager.pendingCelebration != nil)
         .workoutCompletionHandling()
         .onAppear {
             workoutToolbarTimer?.invalidate()
@@ -113,7 +113,7 @@ struct MainView: View {
                         if isStrengthWorkoutActive {
                             ToolbarItem(placement: .topBarTrailing) {
                                 Button {
-                                    withAnimation(.easeInOut) {
+                                    withMotionSafeAnimation(.easeInOut) {
                                         viewModel.appTab = .health
                                     }
                                 } label: {
@@ -128,8 +128,8 @@ struct MainView: View {
                                     }
                                 }
                                 .tint(.white)
-                                .accessibilityLabel("Strength workout running time")
-                                .accessibilityValue(workoutElapsedString)
+                                // Starts with the visible text so Voice Control's "Tap <time>" finds it.
+                                .accessibilityLabel("\(workoutElapsedString), strength workout")
                             }
                         }
                     }

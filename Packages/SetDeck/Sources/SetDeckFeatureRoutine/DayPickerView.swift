@@ -14,6 +14,7 @@ import SetDeckFeatureShared
 struct DayPickerView: View {
     @Binding var selectedDay: Int
     @Namespace private var selectionNamespace
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(WorkoutDataModel.self) private var exerciseManager
 
@@ -26,12 +27,19 @@ struct DayPickerView: View {
     }
 
     var body: some View {
+        // The day buttons are controls: they keep their size when text is enlarged
+        // (VoiceOver names them in full, and the large-content viewer shows them big).
+        pickerRow
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private var pickerRow: some View {
         HStack(spacing: 6) {
             ForEach(0..<dayShortNames.count, id: \.self) { index in
                 let isSelected = selectedDay == index
                 let title = isSelected ? dayLongNames[index] : dayShortNames[index]
                 Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                    withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                         selectedDay = index
                     }
                 } label: {
@@ -81,7 +89,10 @@ struct DayPickerView: View {
                         endPoint: .bottomTrailing
                     )
                 )
-                .matchedGeometryEffect(id: "selection", in: selectionNamespace)
+                // Reduce Motion: the highlight appears on the chosen day instead of sliding there.
+                .if(!reduceMotion) { view in
+                    view.matchedGeometryEffect(id: "selection", in: selectionNamespace)
+                }
                 .overlay(
                     Capsule()
                         .strokeBorder(Color.greenStart, lineWidth: index == todayIndex ? 2 : 0)

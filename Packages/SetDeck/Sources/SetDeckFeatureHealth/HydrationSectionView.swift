@@ -87,6 +87,8 @@ struct HydrationSectionView: View {
                 }
             }
         }
+        // Axis labels are chart furniture: capped so they do not collide at the largest sizes.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 160)
         .chartYAxisLabel(waterUnitLabel, position: .leading)
         .chartXAxis {
@@ -111,13 +113,13 @@ struct HydrationSectionView: View {
                         Spacer()
                         Text("\(Int(waterInputBinding.wrappedValue)) \(waterUnitLabel)")
                             .monospacedDigit().foregroundStyle(.blueStart)
-                            .contentTransition(.numericText())
-                            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: waterInputBinding.wrappedValue)
+                            .motionSafeContentTransition(.numericText())
+                            .motionSafeAnimation(.spring(response: 0.25, dampingFraction: 0.8), value: waterInputBinding.wrappedValue)
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         Slider(value: waterInputBinding, in: 0...waterDisplayMax, step: waterStep)
                             .tint(.blueStart)
-                            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: waterInputBinding.wrappedValue)
+                            .motionSafeAnimation(.spring(response: 0.25, dampingFraction: 0.8), value: waterInputBinding.wrappedValue)
                             .sensoryFeedback(
                                 .selection,
                                 trigger: Int((waterInputBinding.wrappedValue / waterStep).rounded())
@@ -137,15 +139,16 @@ struct HydrationSectionView: View {
                                 Task {
                                     await healthManager.addWaterIntakeIfSupported(amountML: ml, date: Date())
                                     await MainActor.run {
-                                        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { newWaterIntakeOZ = 0; didAddWater = true }
+                                        withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { newWaterIntakeOZ = 0; didAddWater = true }
                                     }
                                     try? await Task.sleep(nanoseconds: 800_000_000)
-                                    await MainActor.run { withAnimation(.easeOut(duration: 0.3)) { didAddWater = false } }
+                                    await MainActor.run { withMotionSafeAnimation(.easeOut(duration: 0.3)) { didAddWater = false } }
                                 }
                             } label: {
                                 Label("Add Water", systemImage: "plus.circle.fill")
                                     .font(.headline)
                                     .symbolEffect(.bounce, value: didAddWater)
+                                    .motionSafeSymbolEffects()
                                     .foregroundStyle(.white)
                             }
                             .buttonStyle(.borderedProminent)

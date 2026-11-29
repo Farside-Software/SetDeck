@@ -38,80 +38,28 @@ struct LogSetView: View {
                     .foregroundStyle(.white)
 
                 // Reps control
-                VStack(spacing: 4) {
-                    Text("REPS")
-                        .font(.caption2)
-                        .foregroundStyle(.gray)
-
-                    HStack {
-                        Button {
-                            if reps > 1 { reps -= 1 }
-                            WatchHaptics.selectionChanged()
-                        } label: {
-                            Image(systemName: "minus.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(.red)
-                        }
-                        .buttonStyle(.plain)
-
-                        Text("\(reps)")
-                            .font(.title.bold())
-                            .foregroundStyle(.white)
-                            .frame(minWidth: 50)
-
-                        Button {
-                            if reps < 99 { reps += 1 }
-                            WatchHaptics.selectionChanged()
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(.green)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity)
-                .background(Color.white.opacity(0.1))
-                .cornerRadius(10)
+                StepperCard(
+                    caption: "REPS",
+                    name: "Reps",
+                    decreaseLabel: "Decrease reps",
+                    increaseLabel: "Increase reps",
+                    valueSuffix: "",
+                    value: $reps,
+                    step: 1,
+                    range: 1...99
+                )
 
                 // Weight control
-                VStack(spacing: 4) {
-                    Text("WEIGHT (\(set.weightUnit.uppercased()))")
-                        .font(.caption2)
-                        .foregroundStyle(.gray)
-
-                    HStack {
-                        Button {
-                            if weight >= 5 { weight -= 5 }
-                            WatchHaptics.selectionChanged()
-                        } label: {
-                            Image(systemName: "minus.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(.red)
-                        }
-                        .buttonStyle(.plain)
-
-                        Text("\(weight)")
-                            .font(.title.bold())
-                            .foregroundStyle(.white)
-                            .frame(minWidth: 50)
-
-                        Button {
-                            if weight < 995 { weight += 5 }
-                            WatchHaptics.selectionChanged()
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(.green)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity)
-                .background(Color.white.opacity(0.1))
-                .cornerRadius(10)
+                StepperCard(
+                    caption: "WEIGHT (\(set.weightUnit.uppercased()))",
+                    name: "Weight",
+                    decreaseLabel: "Decrease weight",
+                    increaseLabel: "Increase weight",
+                    valueSuffix: " \(set.weightUnit)",
+                    value: $weight,
+                    step: 5,
+                    range: 0...1000
+                )
 
                 // Log button
                 Button(action: saveSet) {
@@ -142,6 +90,78 @@ struct LogSetView: View {
     private func saveSet() {
         session.log(set: set, exerciseId: exerciseId, reps: reps, weight: Double(weight))
         dismiss()
+    }
+}
+
+/// A labelled minus / value / plus control. VoiceOver reads the name and value and can adjust it
+/// with swipes; the two buttons keep their own names so Voice Control can say "Increase Reps".
+private struct StepperCard: View {
+    let caption: LocalizedStringKey
+    let name: LocalizedStringKey
+    let decreaseLabel: LocalizedStringKey
+    let increaseLabel: LocalizedStringKey
+    let valueSuffix: String
+    @Binding var value: Int
+    let step: Int
+    let range: ClosedRange<Int>
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(caption)
+                .font(.caption2)
+                .foregroundStyle(.gray)
+                .accessibilityHidden(true)
+
+            HStack {
+                Button {
+                    decrement()
+                } label: {
+                    Image(systemName: "minus.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.red)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(decreaseLabel)
+
+                Text("\(value)")
+                    .font(.title.bold())
+                    .foregroundStyle(.white)
+                    .frame(minWidth: 50)
+                    .accessibilityLabel(name)
+                    .accessibilityValue("\(value)\(valueSuffix)")
+                    .accessibilityAdjustableAction { direction in
+                        switch direction {
+                        case .increment: increment()
+                        case .decrement: decrement()
+                        @unknown default: break
+                        }
+                    }
+
+                Button {
+                    increment()
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.green)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(increaseLabel)
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(Color.white.opacity(0.1))
+        .cornerRadius(10)
+    }
+
+    private func decrement() {
+        if value - step >= range.lowerBound { value -= step }
+        WatchHaptics.selectionChanged()
+    }
+
+    private func increment() {
+        if value + step <= range.upperBound { value += step }
+        WatchHaptics.selectionChanged()
     }
 }
 

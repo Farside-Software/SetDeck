@@ -47,7 +47,7 @@ public struct RoutineView: View {
                 }
             )
         }
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: selectedDay)
+        .motionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8), value: selectedDay)
         .onAppear {
             selectedDay = todayIndex
             #if DEBUG

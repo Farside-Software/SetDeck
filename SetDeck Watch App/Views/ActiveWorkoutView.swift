@@ -13,6 +13,7 @@ struct ActiveWorkoutView: View {
     @Environment(WatchWorkoutSession.self) private var session
     @State private var showingAdjust = false
     @State private var showingFinishConfirmation = false
+    @ScaledMetric(relativeTo: .largeTitle) private var restCountdownSize: CGFloat = 34
 
     var body: some View {
         ScrollView {
@@ -140,13 +141,17 @@ struct ActiveWorkoutView: View {
                 .foregroundStyle(.orange)
             // System-driven countdown: stays accurate with the screen dimmed.
             Text(timerInterval: Date()...rest.endDate, countsDown: true)
-                .font(.system(size: 34, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: restCountdownSize, weight: .bold, design: .rounded).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(.orange)
             ProgressView(timerInterval: Date()...rest.endDate, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
                 .tint(.orange)
             HStack {
                 Button { session.extendRest() } label: { Text("+30s") }
+                    .accessibilityLabel("Add 30 seconds")
                 Button { session.skipRest() } label: { Text("Skip") }
+                    .accessibilityLabel("Skip rest")
             }
             .font(.caption)
             .buttonStyle(.bordered)

@@ -78,7 +78,7 @@ struct ConfettiPieceView: View {
         )
         .opacity(animate ? 0 : 1)
         .onAppear {
-            withAnimation(.easeOut(duration: piece.duration).delay(piece.delay)) {
+            withMotionSafeAnimation(.easeOut(duration: piece.duration).delay(piece.delay)) {
                 animate = true
             }
         }
@@ -95,35 +95,64 @@ struct AchievementCelebrationView: View {
     @State private var iconRotation: Double = -90
     @State private var isDismissing = false
     @State private var confettiPieces: [ConfettiPiece] = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
                 // Dimmed background
+                // (Tapping the dimmed area also dismisses; VoiceOver users use the Continue
+                // button or the escape gesture instead.)
                 Color.black.opacity(0.6)
                     .ignoresSafeArea()
                     .onTapGesture { dismiss() }
+                    .accessibilityHidden(true)
 
-                // Confetti
-                ForEach(confettiPieces) { piece in
-                    ConfettiPieceView(piece: piece)
+                // Confetti: pure decoration, hidden from VoiceOver, and absent under Reduce Motion.
+                if !reduceMotion {
+                    ForEach(confettiPieces) { piece in
+                        ConfettiPieceView(piece: piece)
+                    }
+                    .accessibilityHidden(true)
                 }
 
                 // Card
                 if showCard {
-                    cardView
-                        .transition(.scale(scale: 0.7).combined(with: .opacity))
+                    // A very large text size makes the card taller than the screen: let it scroll.
+                    ViewThatFits(in: .vertical) {
+                        cardView
+                        ScrollView { cardView.padding(.vertical, 24) }
+                    }
+                    .motionSafeTransition(.scale(scale: 0.7).combined(with: .opacity))
+                    .accessibilityElement(children: .contain)
+                    .accessibilityAddTraits(.isModal)
                 }
             }
+            .accessibilityAction(.escape) { dismiss() }
             .onAppear {
-                confettiPieces = (0..<80).map { _ in ConfettiPiece.random(in: geo.size) }
-
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
-                    showCard = true
-                }
-                withAnimation(.easeOut(duration: 0.6).delay(0.2)) {
+                if reduceMotion {
+                    // Reduce Motion: the card just fades in. No confetti, no spin, no spring.
                     iconRotation = 0
+                    withAnimation(MotionSafe.animation(.default, reduced: .easeInOut(duration: 0.2))) {
+                        showCard = true
+                    }
+                } else {
+                    confettiPieces = (0..<80).map { _ in ConfettiPiece.random(in: geo.size) }
+
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                        showCard = true
+                    }
+                    withAnimation(.easeOut(duration: 0.6).delay(0.2)) {
+                        iconRotation = 0
+                    }
                 }
+
+                // Tell VoiceOver what happened and move focus to the card.
+                AccessibilityNotification.ScreenChanged(nil).post()
+                AccessibilityNotification.Announcement(
+                    String(localized: "Achievement unlocked: \(achievement.displayName). \(achievement.description)")
+                ).post()
 
                 // Haptics
                 Haptics.mediumImpact()
@@ -148,18 +177,20 @@ struct AchievementCelebrationView: View {
                 Image(systemName: achievement.icon)
                     .font(.system(size: 36))
                     .foregroundStyle(achievement.category.color)
-                    .rotationEffect(.degrees(iconRotation))
+                    .rotationEffect(.degrees(reduceMotion ? 0 : iconRotation))
+                    .accessibilityHidden(true)
             }
 
             Text("ACHIEVEMENT UNLOCKED")
                 .font(.caption)
                 .fontWeight(.bold)
-                .tracking(2)
+                .tracking(dynamicTypeSize.isAccessibilitySize ? 0 : 2)
                 .foregroundStyle(.secondary)
 
             Text(achievement.displayName)
-                .font(.system(size: 28, weight: .bold))
+                .font(.title.bold())
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
 
             Text(achievement.description)
                 .font(.subheadline)
@@ -182,7 +213,9 @@ struct AchievementCelebrationView: View {
             .padding(.top, 8)
         }
         .padding(24)
-        .frame(maxWidth: 320)
+        // Wider at accessibility sizes so words are not broken across lines.
+        .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : 320)
+        .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 16 : 0)
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(.ultraThinMaterial)
@@ -196,7 +229,7 @@ struct AchievementCelebrationView: View {
     private func dismiss() {
         guard !isDismissing else { return }
         isDismissing = true
-        withAnimation(.easeOut(duration: 0.25)) {
+        withAnimation(MotionSafe.animation(.easeOut(duration: 0.25), reduced: .easeInOut(duration: 0.15))) {
             showCard = false
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {

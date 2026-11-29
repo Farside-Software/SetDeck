@@ -21,6 +21,7 @@ struct RoutineDayDeckView: View {
     @State private var topCardHeight: CGFloat?
     @State private var pageSelection: Int = 0
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Drag state for the top card
     @State private var dragOffset: CGSize = .zero
@@ -70,9 +71,11 @@ struct RoutineDayDeckView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.vertical, 16)
             }
-            .transition(.move(edge: .leading))
+            .motionSafeTransition(.move(edge: .leading))
 
+            // Previous / next / reset are controls: they keep their size at large text.
             navigationBar
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .onChange(of: exercises.count) { _, newCount in
             if newCount == 0 {
@@ -99,6 +102,15 @@ struct RoutineDayDeckView: View {
     // MARK: - Transition Animation
 
     private func transitionToNewRoutine(from old: SetDeckRoutine?) {
+        // Reduce Motion: no cards flying out and dealing back in; the new routine just appears.
+        guard !reduceMotion else {
+            outgoingRoutine = nil
+            pageSelection = 0
+            dealtCards.removeAll()
+            dismissedCards.removeAll()
+            hasCompletedInitialDeal = true
+            return
+        }
         isTransitioning = true
         // `routine` is already the new one here; keep the outgoing cards on screen
         // until they have animated out.
@@ -112,7 +124,7 @@ struct RoutineDayDeckView: View {
             let delay = Double(exitOrder) * 0.08
 
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                     _ = dealtCards.remove(cardIndex)
                 }
             }
@@ -139,6 +151,11 @@ struct RoutineDayDeckView: View {
     // MARK: - Deal Animation
 
     private func dealCardsIn() {
+        // Reduce Motion: no deal. Every card is simply there.
+        guard !reduceMotion else {
+            hasCompletedInitialDeal = true
+            return
+        }
         let cardsToDeal = visibleCardIndices.reversed() // Deal bottom cards first
         let totalCards = cardsToDeal.count
 
@@ -152,7 +169,7 @@ struct RoutineDayDeckView: View {
             let isLastCard = dealOrder == totalCards - 1
 
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
+                withMotionSafeAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
                     _ = dealtCards.insert(cardIndex)
                 }
                 // Haptic feedback for each card dealt
@@ -237,9 +254,9 @@ struct RoutineDayDeckView: View {
             .opacity(isDealt ? opacity(for: relativeIndex) : 0)
             .zIndex(Double(exercises.count - relativeIndex))
             .simultaneousGesture(canSwipe ? horizontalDragGesture : nil)
-            .animation(.interactiveSpring(response: 0.4, dampingFraction: 0.75), value: dragOffset)
-            .animation(.spring(response: 0.5, dampingFraction: 0.8), value: pageSelection)
-            .animation(.spring(response: 0.5, dampingFraction: 0.7), value: isDealt)
+            .motionSafeAnimation(.interactiveSpring(response: 0.4, dampingFraction: 0.75), value: dragOffset)
+            .motionSafeAnimation(.spring(response: 0.5, dampingFraction: 0.8), value: pageSelection)
+            .motionSafeAnimation(.spring(response: 0.5, dampingFraction: 0.7), value: isDealt)
     }
 
     // Deal animation constants
@@ -268,8 +285,8 @@ struct RoutineDayDeckView: View {
             return .degrees(dealStartRotation)
         }
         if isTop {
-            // Top card rotates based on drag
-            return .degrees(dragRotation)
+            // Top card rotates based on drag (the drag itself stays; the tilt goes under Reduce Motion)
+            return .degrees(reduceMotion ? 0 : dragRotation)
         }
         // Cards behind have a slight clockwise rotation
         return .degrees(Double(relativeIndex) * cardRotationDegrees)
@@ -334,7 +351,7 @@ struct RoutineDayDeckView: View {
                     dismissCard(direction: direction)
                 } else {
                     // Snap back
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                    withMotionSafeAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
                         dragOffset = .zero
                         dragRotation = 0
                     }
@@ -345,8 +362,19 @@ struct RoutineDayDeckView: View {
     private func dismissCard(direction: CGFloat) {
         let dismissDistance: CGFloat = 500
 
+        // Reduce Motion: no fly-off. Move straight to the next card.
+        guard !reduceMotion else {
+            if pageSelection < exercises.count - 1 {
+                pageSelection += 1
+            }
+            dragOffset = .zero
+            dragRotation = 0
+            Haptics.lightImpact()
+            return
+        }
+
         // Animate the card flying off
-        withAnimation(.easeOut(duration: 0.3)) {
+        withMotionSafeAnimation(.easeOut(duration: 0.3)) {
             dragOffset.width = direction * dismissDistance
             dragRotation = Double(direction) * 30
         }
@@ -371,7 +399,7 @@ struct RoutineDayDeckView: View {
         HStack(spacing: 8) {
             // Reset button
             Button(action: {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                withMotionSafeAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                     pageSelection = 0
                     dragOffset = .zero
                     dragRotation = 0
@@ -406,7 +434,7 @@ struct RoutineDayDeckView: View {
 
             // Previous button
             Button(action: {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                withMotionSafeAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                     if pageSelection > 0 { pageSelection -= 1 }
                 }
                 Haptics.lightImpact()
@@ -453,7 +481,7 @@ struct RoutineDayDeckView: View {
 
             // Next button
             Button(action: {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                withMotionSafeAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                     if pageSelection < (exercises.count - 1) { pageSelection += 1 }
                 }
                 Haptics.lightImpact()

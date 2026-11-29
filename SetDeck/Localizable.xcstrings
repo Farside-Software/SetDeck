@@ -214,6 +214,30 @@
       },
       "shouldGenerateSymbol" : false
     },
+    "%@, strength workout" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, entrenamiento de fuerza"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, entraînement de musculation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、筋力トレーニング"
+          }
+        }
+      },
+      "shouldGenerateSymbol" : false
+    },
     "%@: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -555,6 +579,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AMAP"
+          }
+        }
+      },
+      "shouldGenerateSymbol" : false
+    },
+    "Achievement unlocked: %@. %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logro desbloqueado: %@. %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussite débloquée : %@. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実績を解除: %@。%@"
           }
         }
       },
@@ -1349,6 +1397,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "戻る"
+          }
+        }
+      },
+      "shouldGenerateSymbol" : false
+    },
+    "Back of body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte trasera del cuerpo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrière du corps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体の背面"
           }
         }
       },
@@ -3155,6 +3227,30 @@
       },
       "shouldGenerateSymbol" : false
     },
+    "Front of body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte frontal del cuerpo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant du corps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体の前面"
+          }
+        }
+      },
+      "shouldGenerateSymbol" : false
+    },
     "Full Body" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3436,6 +3532,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SetDeckでできること"
+          }
+        }
+      },
+      "shouldGenerateSymbol" : false
+    },
+    "High" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alto"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élevé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高"
           }
         }
       },
@@ -4057,6 +4177,30 @@
       },
       "shouldGenerateSymbol" : false
     },
+    "Low" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faible"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低"
+          }
+        }
+      },
+      "shouldGenerateSymbol" : false
+    },
     "Mark this exercise as a warmup" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4076,6 +4220,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このエクササイズをウォームアップにする"
+          }
+        }
+      },
+      "shouldGenerateSymbol" : false
+    },
+    "Medium" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medio"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyen"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中"
           }
         }
       },
@@ -4659,6 +4827,30 @@
           }
         }
       }
+    },
+    "None" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        }
+      },
+      "shouldGenerateSymbol" : false
     },
     "Not now" : {
       "extractionState" : "manual",

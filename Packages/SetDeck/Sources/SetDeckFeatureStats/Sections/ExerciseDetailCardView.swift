@@ -81,6 +81,8 @@ struct ExerciseDetailCardView: View {
                         }
                     }
                 }
+                // Axis labels are chart furniture: capped so they do not collide at the largest sizes.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(height: 200)
             }
         }
