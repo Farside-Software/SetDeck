@@ -1,0 +1,4 @@
+SetDeck is easier to use with VoiceOver, larger text and Reduce Motion.
+Every button on Apple Watch is now labelled, and the rest timer and workout timer grow with your text size.
+Text on iPhone and iPad wraps at the largest sizes, and the muscle heat map has patterns and labels as well as colour.
+With Reduce Motion on, SetDeck skips the card deal, confetti and sliding screens.
