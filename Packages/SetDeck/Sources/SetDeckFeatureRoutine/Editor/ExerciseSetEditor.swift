@@ -211,7 +211,7 @@ struct ExerciseSetEditor: View {
                     onMoveUp: offset > 0 ? { onMoveSet(offset, offset - 1) } : nil,
                     onMoveDown: offset < sets.count - 1 ? { onMoveSet(offset, offset + 1) } : nil
                 )
-                .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                .motionSafeTransition(.opacity.combined(with: .scale(scale: 0.97)))
             }
 
             let addButton = Button {

@@ -22,7 +22,31 @@ struct SummaryRowView: View {
     private var daysCard: some View { SummaryCardView(title: "Active Days", value: "\(activeDays)") }
     private var streakCard: some View { SummaryCardView(title: "Best Streak", value: "\(bestStreak)d") }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            // Accessibility sizes: one tile per line, each the full width, so values and titles wrap.
+            VStack(spacing: 12) {
+                volumeCard.frame(maxWidth: .infinity, alignment: .leading)
+                setsCard.frame(maxWidth: .infinity, alignment: .leading)
+                daysCard.frame(maxWidth: .infinity, alignment: .leading)
+                streakCard.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(.thinMaterial)
+            )
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Workout summary: Volume \(formattedVolume), \(totalSets) sets, \(activeDays) active days, best streak \(bestStreak) days")
+        } else {
+            standardBody
+        }
+    }
+
+    private var standardBody: some View {
         // One row when the four tiles fit at their natural width; otherwise 2 x 2 so a
         // value such as "485.7k" never wraps (the Duo's outer display is narrow).
         ViewThatFits(in: .horizontal) {

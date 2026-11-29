@@ -48,63 +48,43 @@ struct SetRowView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                // Type badge
-                Text(typeAbbreviation)
-                    .font(.caption2.bold())
-                    .foregroundStyle(Color.greenStart)
-                    .padding(.vertical, 5)
-                    .padding(.horizontal, 8)
-                    .background(Color.greenStart.opacity(0.18), in: Capsule(style: .continuous))
-                    .overlay(Capsule(style: .continuous).stroke(Color.greenStart.opacity(0.35), lineWidth: 1))
-                    .frame(width: 55)
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(primaryLine)
-                        .font(.title3).bold()
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .truncationMode(.tail)
-
-                    if let detail = secondaryLine {
-                        Text(detail)
-                            .font(.subheadline)
-                            .foregroundStyle(.primary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
+            // At accessibility sizes the row stacks (badges on top, text under them, full width)
+            // so the set's numbers wrap instead of being squeezed or truncated.
+            let stacked = dynamicTypeSize.isAccessibilitySize
+            let rowLayout = stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            rowLayout {
+                if stacked {
+                    HStack(spacing: 8) {
+                        typeBadge
+                        nextBadge
+                        Spacer(minLength: 0)
+                        loggedMark
+                        chevron
                     }
+                    setText
+                } else {
+                    typeBadge
+                    setText
+                    Spacer()
+                    nextBadge
+                    loggedMark
+                    chevron
                 }
-
-                Spacer()
-
-                if isNext && !isEditing {
-                    Text("Next")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(accent))
-                }
-                if isLogged && !isEditing {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Color.greenStart)
-                        .accessibilityHidden(true)
-                }
-                Image(systemName: isEditing ? "chevron.down" : "chevron.right")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(isNext ? accent : Color.secondary)
-                    .animation(.easeInOut(duration: 0.25), value: isEditing)
             }
             .padding(12)
             .frame(minHeight: isEditing ? 0 : minRowHeight)
             .contentShape(Rectangle())
             .onTapGesture {
                 guard !isEditing else { return }
-                withAnimation { beginEditing() }
+                withMotionSafeAnimation { beginEditing() }
             }
+            // Only the collapsed summary row is one element, and it is a button. The editor
+            // below it keeps its own controls so VoiceOver can reach every field.
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(accessibilitySummary)
+            .accessibilityAddTraits(.isButton)
 
             if isEditing {
                 Group {
@@ -115,7 +95,7 @@ struct SetRowView: View {
                                 HStack(spacing: 10) {
                                     Spacer()
                                     Button {
-                                        withAnimation { isEditing = false }
+                                        withMotionSafeAnimation { isEditing = false }
                                     } label: {
                                         Text("Cancel")
                                             .font(.caption.bold())
@@ -156,10 +136,10 @@ struct SetRowView: View {
                         }
                         .padding(.horizontal, 12)
                         .padding(.bottom, 12)
-                        .contentTransition(.opacity)
+                        .motionSafeContentTransition(.opacity)
                     }
                 }
-                .transition(.scale(scale: 0.98, anchor: .top).combined(with: .opacity))
+                .motionSafeTransition(.scale(scale: 0.98, anchor: .top).combined(with: .opacity))
             }
         }
         .background(
@@ -171,9 +151,7 @@ struct SetRowView: View {
                 )
         )
         .opacity(isLogged && !isEditing ? 0.7 : 1)
-        .animation(.easeInOut(duration: 0.25), value: isEditing)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilitySummary)
+        .motionSafeAnimation(.easeInOut(duration: 0.25), value: isEditing)
     }
 
     @ViewBuilder
@@ -242,6 +220,78 @@ struct SetRowView: View {
         return parts.isEmpty ? nil : parts.joined(separator: " • ")
     }
 
+    // MARK: Row pieces
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Badges and marks are chips and symbols: they keep their size at large text.
+    private var typeBadge: some View {
+        Text(typeAbbreviation)
+            .font(.caption2.bold())
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .foregroundStyle(Color.greenStart)
+            .padding(.vertical, 5)
+            .padding(.horizontal, 8)
+            .background(Color.greenStart.opacity(0.18), in: Capsule(style: .continuous))
+            .overlay(Capsule(style: .continuous).stroke(Color.greenStart.opacity(0.35), lineWidth: 1))
+            .frame(minWidth: 55)
+            .fixedSize()
+            .accessibilityHidden(true)
+    }
+
+    /// The set's numbers: reading text, so it scales and wraps.
+    private var setText: some View {
+        let limit: Int? = dynamicTypeSize.isAccessibilitySize ? nil : 1
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(primaryLine)
+                .font(.title3).bold()
+                .foregroundStyle(.primary)
+                .lineLimit(limit)
+                .minimumScaleFactor(limit == nil ? 1 : 0.75)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let detail = secondaryLine {
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
+                    .lineLimit(limit)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var nextBadge: some View {
+        if isNext && !isEditing {
+            Text("Next")
+                .font(.caption2.weight(.bold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(.black)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(accent))
+        }
+    }
+
+    @ViewBuilder
+    private var loggedMark: some View {
+        if isLogged && !isEditing {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.body.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(Color.greenStart)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var chevron: some View {
+        Image(systemName: isEditing ? "chevron.down" : "chevron.right")
+            .font(.body.weight(.semibold))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .foregroundStyle(isNext ? accent : Color.secondary)
+            .motionSafeAnimation(.easeInOut(duration: 0.25), value: isEditing)
+    }
+
     private var accessibilitySummary: String {
         var comps: [String] = []
         comps.append(primaryLine)
@@ -296,7 +346,7 @@ struct SetRowView: View {
         }
 
         exerciseManager.update(set: set, withReps: repsToSave, weight: weightToSave, rpe: rpeToSave)
-        withAnimation { isEditing = false }
+        withMotionSafeAnimation { isEditing = false }
     }
 
     private func timeString(_ seconds: TimeInterval) -> String {

@@ -94,7 +94,7 @@ struct RoutineHeaderView: View {
                         .strokeBorder(accent.opacity(0.4), lineWidth: 1)
                 )
         )
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: summary)
+        .motionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8), value: summary)
     }
 }
 

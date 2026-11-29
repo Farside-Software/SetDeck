@@ -68,7 +68,7 @@ public final class ToastManager {
     public func show(_ toast: ToastItem) {
         dismissTask?.cancel()
 
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+        withAnimation(MotionSafe.animation(.spring(response: 0.3, dampingFraction: 0.7), reduced: .easeInOut(duration: 0.2))) {
             currentToast = toast
         }
 
@@ -94,7 +94,7 @@ public final class ToastManager {
 
     public func dismiss() {
         dismissTask?.cancel()
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+        withAnimation(MotionSafe.animation(.spring(response: 0.3, dampingFraction: 0.7), reduced: .easeInOut(duration: 0.2))) {
             currentToast = nil
         }
     }
@@ -190,7 +190,7 @@ public struct ToastContainerModifier: ViewModifier {
                     }
                     .id(toast.id)
                     .padding(.horizontal, Brand.Space.lg)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .motionSafeTransition(.move(edge: .top).combined(with: .opacity))
                     .zIndex(999)
                 }
             }

@@ -94,7 +94,7 @@ public struct EditRoutineView: View {
             viewModel.selectedExerciseID = exerciseManager.exercises(forDay: viewModel.selectedDay).first?.uuid
         }
         #endif
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.selectedDay)
+        .motionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.selectedDay)
         .confirmationDialog(
             "Delete exercise?",
             isPresented: Binding(get: { exercisePendingDelete != nil }, set: { if !$0 { exercisePendingDelete = nil } }),
@@ -103,7 +103,7 @@ public struct EditRoutineView: View {
         ) { exercise in
             Button("Delete \(exercise.name)", role: .destructive) {
                 focusedExerciseID = nil
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                     viewModel.deleteExercise(exercise, using: exerciseManager)
                 }
             }
@@ -143,7 +143,7 @@ public struct EditRoutineView: View {
                                 if viewModel.selectedExerciseID == exercise.uuid {
                                     detailEditor(for: exercise, data: data)
                                         .padding(Brand.Space.lg)
-                                        .transition(.opacity.combined(with: .move(edge: .top)))
+                                        .motionSafeTransition(.opacity.combined(with: .move(edge: .top)))
                                 }
                             }
                             .id(exercise.uuid)
@@ -157,7 +157,7 @@ public struct EditRoutineView: View {
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: viewModel.selectedExerciseID) { _, id in
                 guard let id else { return }
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                withMotionSafeAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                     scroller.scrollTo(id, anchor: .top)
                 }
             }
@@ -236,7 +236,7 @@ public struct EditRoutineView: View {
             useMetric: useMetricUnits,
             onSelect: { toggleSelection(of: exercise, splitMode: selected != nil) },
             onMove: { delta in
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                     viewModel.moveExercise(exercise, by: delta, in: data.exercises,
                                            currentRoutine: data.routine, using: exerciseManager)
                 }
@@ -247,7 +247,7 @@ public struct EditRoutineView: View {
 
     private func toggleSelection(of exercise: SetDeckExercise, splitMode: Bool) {
         focusedExerciseID = nil
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+        withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             if splitMode {
                 viewModel.selectedExerciseID = exercise.uuid
             } else {
@@ -267,7 +267,7 @@ public struct EditRoutineView: View {
             focus: $focusedExerciseID,
             onSuggestMuscles: { Task { await suggestMuscleGroups(for: exercise) } },
             onAddSet: {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                     viewModel.addSet(to: exercise, using: exerciseManager)
                 }
             },
@@ -326,7 +326,7 @@ public struct EditRoutineView: View {
 
     private func addExercise(named name: String, sets: Int, focusName: Bool) {
         var created: SetDeckExercise?
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+        withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             created = viewModel.addExercise(named: name, sets: sets, using: exerciseManager)
             viewModel.selectedExerciseID = created?.uuid
         }

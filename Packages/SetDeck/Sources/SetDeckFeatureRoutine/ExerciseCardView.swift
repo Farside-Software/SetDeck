@@ -20,6 +20,7 @@ struct ExerciseCardView: View {
     @State private var contentHeight: CGFloat = 0
     @State private var headerHeight: CGFloat = 0
     @Environment(\.openURL) private var openURLAction
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let index: Int
     let exercise: SetDeckExercise
     /// Fallback "suit" accent, used when the exercise has no muscle group.
@@ -132,7 +133,7 @@ struct ExerciseCardView: View {
                                 let isExpanded = Binding<Bool>(
                                     get: { expandedSetID == set.uuid },
                                     set: { newValue in
-                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                                        withMotionSafeAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
                                             expandedSetID = newValue ? set.uuid : nil
                                         }
                                     }
@@ -170,7 +171,7 @@ struct ExerciseCardView: View {
                 // When it closes, return to the top so the exercise name and header show again.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(320))
-                    withAnimation(.easeInOut(duration: 0.25)) {
+                    withMotionSafeAnimation(.easeInOut(duration: 0.25)) {
                         if let newID {
                             proxy.scrollTo(newID, anchor: .top)
                         } else {
@@ -212,6 +213,7 @@ struct ExerciseCardView: View {
                 .font(.title2)
                 .foregroundStyle(tint)
                 .symbolEffect(.pulse)
+                .motionSafeSymbolEffects()
             Text("No sets yet")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
@@ -221,9 +223,15 @@ struct ExerciseCardView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: Brand.Space.md) {
+        // At accessibility sizes the icon moves above the text so the name and details get the
+        // whole card width and wrap instead of truncating.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Brand.Space.md))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Brand.Space.md))
+        return layout {
             Image(systemName: icon)
                 .font(.title3.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // symbol in a fixed tile
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
                 .background(
@@ -237,20 +245,20 @@ struct ExerciseCardView: View {
                 Text(exercise.name.isEmpty ? "Exercise" : exercise.name)
                     .font(.title2.weight(.bold))
                     .foregroundStyle(.primary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .truncationMode(.tail)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(subtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 let hasVideo = exercise.videoURL.map { !$0.absoluteString.isEmpty } ?? false
                 let hasEquipment = !(exercise.equipment ?? "").isEmpty
                 if exercise.isWarmup || hasEquipment || hasVideo {
-                    HStack(spacing: Brand.Space.sm) {
+                    let pillLayout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Brand.Space.sm))
+                        : AnyLayout(HStackLayout(spacing: Brand.Space.sm))
+                    pillLayout {
                         if exercise.isWarmup {
                             cardPill(String(localized: "Warm-up"), systemImage: "flame.fill", tint: .orangeStart)
                         }
@@ -267,7 +275,9 @@ struct ExerciseCardView: View {
                     .padding(.top, 2)
                 }
             }
-            Spacer(minLength: 0)
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: 0)
+            }
         }
     }
 

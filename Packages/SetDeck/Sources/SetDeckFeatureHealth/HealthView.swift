@@ -17,6 +17,8 @@ import SetDeckFeatureShared
 public struct HealthView: View {
     @Environment(HealthManager.self) private var healthManager: HealthManager
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @AppStorage(AppStorageKeys.useMetricUnits) private var useMetricUnits = false
     @AppStorage(AppStorageKeys.useDayMonthYearDates) private var useDayMonthYearDates = false
@@ -155,11 +157,15 @@ public struct HealthView: View {
     /// Workout control: start/stop and the running timer.
     private var workoutSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+            // At accessibility sizes the title sits above the Start / Stop button instead of beside it.
+            let rowLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(spacing: 8))
+            rowLayout {
                 Image(systemName: "figure.strengthtraining.traditional")
                     .foregroundStyle(.primary)
-                    .scaleEffect(isStrengthWorkoutActive && isPulsing ? 1.15 : 1.0)
-                    .animation(
+                    .scaleEffect(isStrengthWorkoutActive && isPulsing && !reduceMotion ? 1.15 : 1.0)
+                    .motionSafeAnimation(
                         isStrengthWorkoutActive && isPulsing
                         ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true)
                         : .easeOut(duration: 0.2),
@@ -183,7 +189,7 @@ public struct HealthView: View {
                     Text("Record Workout")
                         .font(.headline)
                 }
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 if isStrengthWorkoutActive {
                     Button(role: .destructive) {
                         Task { await healthManager.stopStrengthTrainingWorkoutIfSupported() }
@@ -191,6 +197,7 @@ public struct HealthView: View {
                         Label("Stop", systemImage: "stop.fill")
                     }
                     .buttonStyle(.borderedProminent)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // a control: keeps its size
                     .tint(.red)
                     .accessibilityLabel("Stop workout")
                     .accessibilityHint("Ends the current strength training workout and saves it to Apple Health")
@@ -202,6 +209,7 @@ public struct HealthView: View {
                         Label("Start", systemImage: "play.fill")
                     }
                     .buttonStyle(.borderedProminent)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // a control: keeps its size
                     .tint(.greenStart)
                     .accessibilityLabel("Start workout")
                     .accessibilityHint("Begins recording a strength training workout to Apple Health")
@@ -253,6 +261,8 @@ public struct HealthView: View {
                 }
             }
         }
+        // Axis labels are chart furniture: capped so they do not collide at the largest sizes.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 160)
         .chartYAxisLabel(waterUnitLabel, position: .leading)
         .chartXAxis {

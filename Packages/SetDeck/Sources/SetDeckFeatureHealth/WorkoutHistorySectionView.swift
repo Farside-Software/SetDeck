@@ -29,7 +29,7 @@ struct WorkoutHistorySectionView: View {
                                 durationString: workout.durationString,
                                 systemImageName: systemIconForWorkout(title: workout.title, subtitle: workout.subtitle)
                             )
-                            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: workout.id)
+                            .motionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8), value: workout.id)
                             .contextMenu {
                                 WorkoutSummaryShareLink(summary: workout)
                             }

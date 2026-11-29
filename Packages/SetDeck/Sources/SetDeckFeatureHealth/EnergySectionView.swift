@@ -178,13 +178,13 @@ struct EnergySectionView: View {
                         Spacer()
                         Text("\(Int(energyInputBinding.wrappedValue)) \(energyUnitLabel)")
                             .monospacedDigit().foregroundStyle(.orangeStart)
-                            .contentTransition(.numericText())
-                            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: energyInputBinding.wrappedValue)
+                            .motionSafeContentTransition(.numericText())
+                            .motionSafeAnimation(.spring(response: 0.25, dampingFraction: 0.8), value: energyInputBinding.wrappedValue)
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         Slider(value: energyInputBinding, in: 0...energyDisplayMax, step: energyStep)
                             .tint(.orangeStart)
-                            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: energyInputBinding.wrappedValue)
+                            .motionSafeAnimation(.spring(response: 0.25, dampingFraction: 0.8), value: energyInputBinding.wrappedValue)
                             .sensoryFeedback(
                                 .selection,
                                 trigger: Int((energyInputBinding.wrappedValue / energyStep).rounded())
@@ -203,14 +203,15 @@ struct EnergySectionView: View {
                                 Task {
                                     let kcal = energyInputBinding.wrappedValue
                                     await healthManager.addCalorieIntakeIfSupported(amount: kcal, date: Date())
-                                    await MainActor.run { withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { didAddFood = true; newCalorieIntake = 0 } }
+                                    await MainActor.run { withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { didAddFood = true; newCalorieIntake = 0 } }
                                     try? await Task.sleep(nanoseconds: 800_000_000)
-                                    await MainActor.run { withAnimation(.easeOut(duration: 0.3)) { didAddFood = false } }
+                                    await MainActor.run { withMotionSafeAnimation(.easeOut(duration: 0.3)) { didAddFood = false } }
                                 }
                             } label: {
                                 Label("Add Food", systemImage: "plus.circle.fill")
                                     .font(.headline)
                                     .symbolEffect(.bounce, value: didAddFood)
+                                    .motionSafeSymbolEffects()
                                     .foregroundStyle(.white)
                             }
                             .buttonStyle(.borderedProminent)

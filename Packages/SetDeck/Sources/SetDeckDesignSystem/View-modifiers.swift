@@ -44,8 +44,18 @@ public extension View {
 
 struct ShimmerModifier: ViewModifier {
     @State private var phase: CGFloat = -1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     func body(content: Content) -> some View {
+        // Reduce Motion: no sweeping highlight at all.
+        if reduceMotion {
+            content
+        } else {
+            shimmering(content)
+        }
+    }
+
+    private func shimmering(_ content: Content) -> some View {
         content
             .overlay(
                 LinearGradient(gradient: Gradient(colors: [Color.clear, Color.white.opacity(0.35), Color.clear]),
@@ -56,7 +66,7 @@ struct ShimmerModifier: ViewModifier {
                     .offset(x: phase * 180)
             )
             .onAppear {
-                withAnimation(.linear(duration: 1.2).repeatForever(autoreverses: false)) {
+                withMotionSafeAnimation(.linear(duration: 1.2).repeatForever(autoreverses: false)) {
                     phase = 1.2
                 }
             }

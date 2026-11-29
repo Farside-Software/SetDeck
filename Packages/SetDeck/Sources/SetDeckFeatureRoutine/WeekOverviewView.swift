@@ -17,6 +17,7 @@ struct WeekOverviewView: View {
     let todayIndex: Int
 
     @Environment(WorkoutDataModel.self) private var exerciseManager
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
@@ -45,12 +46,17 @@ struct WeekOverviewView: View {
 
         Button {
             Haptics.lightImpact()
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                 selectedDay = day
             }
         } label: {
             VStack(alignment: .leading, spacing: Brand.Space.sm) {
-                HStack {
+                // At accessibility sizes the day name, the "Today" chip and the count stack, so the
+                // day name keeps the full width and is never split across lines.
+                let titleLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                    : AnyLayout(HStackLayout())
+                titleLayout {
                     Text(dayNames[day])
                         .font(.headline)
                     if day == todayIndex {
@@ -60,7 +66,7 @@ struct WeekOverviewView: View {
                             .padding(.vertical, 2)
                             .background(Color.greenStart.opacity(0.25), in: Capsule())
                     }
-                    Spacer()
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                     Text(exercises.isEmpty ? "Rest" : "\(exercises.count) exercises")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -70,7 +76,7 @@ struct WeekOverviewView: View {
                     Text(exercises.prefix(4).map(\.name).joined(separator: " · ") + (exercises.count > 4 ? " …" : ""))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                         .multilineTextAlignment(.leading)
                 }
             }

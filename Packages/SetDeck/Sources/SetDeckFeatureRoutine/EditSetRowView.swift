@@ -114,7 +114,7 @@ struct EditSetRowView: View {
                         .strokeBorder(tint.opacity(0.35), lineWidth: 1)
                 )
         )
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: set.setType)
+        .motionSafeAnimation(.spring(response: 0.3, dampingFraction: 0.85), value: set.setType)
     }
 
     private func header(tint: Color) -> some View {
@@ -130,6 +130,14 @@ struct EditSetRowView: View {
             Text(EditorFormat.pillText(for: set, metric: useMetricUnits))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.primary)
+            // The set type in words, so the colour is never the only cue.
+            Text(set.setType.editorTitle)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(tint)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(tint.opacity(0.16)))
+                .accessibilityHidden(true)
             Spacer(minLength: 0)
             if let onMoveUp {
                 reorderButton("chevron.up", label: "Move set up", action: onMoveUp)
@@ -140,7 +148,7 @@ struct EditSetRowView: View {
             if setCount > 1 {
                 Button {
                     DispatchQueue.main.async {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                        withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                             exerciseManager.deleteSet(set)
                         }
                     }
@@ -162,7 +170,7 @@ struct EditSetRowView: View {
     private func reorderButton(_ systemName: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button {
             Haptics.lightImpact()
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8), action)
+            withMotionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8), action)
         } label: {
             Image(systemName: systemName)
                 .font(.subheadline.weight(.semibold))

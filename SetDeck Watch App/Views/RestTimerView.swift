@@ -15,15 +15,22 @@ struct RestTimerView: View {
 
     let presets: [TimeInterval] = [30, 60, 90, 120, 180]
 
+    /// The big numbers scale with the Larger Text setting (controls keep their size).
+    @ScaledMetric(relativeTo: .largeTitle) private var pickerTimerSize: CGFloat = 36
+    @ScaledMetric(relativeTo: .largeTitle) private var runningTimerSize: CGFloat = 40
+
     var body: some View {
-        VStack(spacing: 12) {
-            if let rest = session.rest {
-                runningTimerView(rest)
-            } else {
-                durationPickerView
+        // Scrolls so nothing is cut off at the largest text sizes.
+        ScrollView {
+            VStack(spacing: 12) {
+                if let rest = session.rest {
+                    runningTimerView(rest)
+                } else {
+                    durationPickerView
+                }
             }
+            .padding()
         }
-        .padding()
         .navigationTitle("Rest Timer")
     }
 
@@ -42,21 +49,43 @@ struct RestTimerView: View {
                             session.restDuration = duration
                             WatchHaptics.selectionChanged()
                         } label: {
-                            Text(formatDuration(duration))
-                                .font(.caption.bold())
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(session.restDuration == duration ? Color.blue : Color.secondary.opacity(0.3))
-                                .cornerRadius(8)
+                            let isSelected = session.restDuration == duration
+                            HStack(spacing: 4) {
+                                // Non-colour cue for the selected preset.
+                                if isSelected {
+                                    Image(systemName: "checkmark")
+                                        .font(.caption2.bold())
+                                        .accessibilityHidden(true)
+                                }
+                                Text(formatDuration(duration))
+                                    .font(.caption.bold())
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(isSelected ? Color.blue : Color.secondary.opacity(0.3))
+                            .cornerRadius(8)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(spokenDuration(duration))
+                        .accessibilityAddTraits(session.restDuration == duration ? .isSelected : [])
                     }
                 }
             }
 
             // Digital Crown adjustment
             Text(formatDuration(session.restDuration))
-                .font(.system(size: 36, weight: .bold, design: .monospaced))
+                .font(.system(size: pickerTimerSize, weight: .bold, design: .monospaced))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityLabel("Rest duration")
+                .accessibilityValue(spokenDuration(session.restDuration))
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: session.restDuration = min(session.restDuration + 5, 300)
+                    case .decrement: session.restDuration = max(session.restDuration - 5, 10)
+                    @unknown default: break
+                    }
+                }
                 .focusable()
                 .digitalCrownRotation(
                     $session.restDuration,
@@ -84,7 +113,9 @@ struct RestTimerView: View {
     private func runningTimerView(_ rest: WatchRestTimer) -> some View {
         VStack(spacing: 12) {
             Text(timerInterval: Date()...rest.endDate, countsDown: true)
-                .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: runningTimerSize, weight: .bold, design: .rounded).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(.orange)
             ProgressView(timerInterval: Date()...rest.endDate, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
                 .tint(.orange)
@@ -93,6 +124,7 @@ struct RestTimerView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 6) {
                 Button { session.skipRest() } label: {
@@ -125,6 +157,14 @@ struct RestTimerView: View {
     }
 
     // MARK: - Formatting
+    /// "1 minute, 30 seconds" for VoiceOver.
+    private func spokenDuration(_ duration: TimeInterval) -> String {
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .spellOut
+        formatter.allowedUnits = [.minute, .second]
+        return formatter.string(from: duration) ?? formatDuration(duration)
+    }
+
     private func formatDuration(_ duration: TimeInterval) -> String {
         let minutes = Int(duration) / 60
         let seconds = Int(duration) % 60

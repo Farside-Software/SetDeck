@@ -83,13 +83,15 @@ struct MuscleDistributionCardView: View {
                             }
                         }
                     }
+                    // Axis labels are chart furniture: capped so they do not collide at the largest sizes.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 140, height: 140)
 
                     // Legend
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(chartData.prefix(8)) { data in
                             Button {
-                                withAnimation(.easeInOut(duration: 0.2)) {
+                                withMotionSafeAnimation(.easeInOut(duration: 0.2)) {
                                     if selectedSlice == data.muscle {
                                         selectedSlice = nil
                                     } else {

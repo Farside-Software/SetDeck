@@ -111,6 +111,15 @@ struct SetRowView: View {
             }
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(rowLabel)
+    }
+
+    private var rowLabel: Text {
+        var label = Text("Set \(setNumber), \(set.displayTarget)")
+        if let rpe = set.rpe { label = label + Text(", RPE \(rpe)") }
+        if completed { label = label + Text(", ") + Text("completed") }
+        return label
     }
 }
 

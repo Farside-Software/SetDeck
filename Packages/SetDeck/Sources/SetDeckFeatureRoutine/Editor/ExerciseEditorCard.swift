@@ -122,7 +122,7 @@ struct ExerciseEditorCard: View {
         .accessibilityAction(named: Text("Edit sets"), onSelect)
         .accessibilityAction(named: Text("Move up")) { if index > 0 { onMove(-1) } }
         .accessibilityAction(named: Text("Move down")) { if index < total - 1 { onMove(1) } }
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: isSelected)
+        .motionSafeAnimation(.spring(response: 0.35, dampingFraction: 0.8), value: isSelected)
     }
 }
 
@@ -136,7 +136,7 @@ struct SetPill: View {
         let tint = set.setType.editorColor
         HStack(spacing: 5) {
             Image(systemName: set.setType.editorIcon)
-                .font(.system(size: 10, weight: .bold))
+                .font(.caption2.weight(.bold))
             Text(EditorFormat.pillText(for: set, metric: useMetric))
                 .font(.caption.weight(.semibold).monospacedDigit())
         }
@@ -159,13 +159,13 @@ struct MuscleChip: View {
         let tint = group.editorColor
         HStack(spacing: 5) {
             Image(systemName: group.editorIcon)
-                .font(.system(size: 10, weight: .bold))
+                .font(.caption2.weight(.bold))
             Text(group.displayName)
                 .font(.caption.weight(.semibold))
             if let onRemove {
                 Button(action: onRemove) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.caption2.weight(.bold))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remove \(group.displayName)")

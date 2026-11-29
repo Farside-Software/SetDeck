@@ -119,7 +119,7 @@ public struct GlassCapsuleButtonStyle: ButtonStyle {
             .clipShape(Capsule(style: .continuous))
             .shadow(color: (prominent ? tint : .black).opacity(prominent ? 0.35 : 0.2), radius: prominent ? 10 : 6, y: 4)
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
+            .motionSafeAnimation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
             .contentShape(Capsule())
     }
 }

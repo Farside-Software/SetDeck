@@ -55,7 +55,7 @@ public struct RootView: View {
                     }
                 )
                 .id("splash")
-                .transition(viewModel.leadingTransition)
+                .motionSafeTransition(viewModel.leadingTransition)
                 .zIndex(1)
 
             case .onboarding:
@@ -66,13 +66,13 @@ public struct RootView: View {
                     viewModel.advance(to: .main)
                 })
                 .id("onboarding")
-                .transition(viewModel.leadingTransition)
+                .motionSafeTransition(viewModel.leadingTransition)
                 .zIndex(1)
 
             case .main:
                 MainView(session: session, animateDeckEntrance: shouldAnimateDeckEntrance)
                     .id("main")
-                    .transition(viewModel.leadingTransition)
+                    .motionSafeTransition(viewModel.leadingTransition)
                     .zIndex(0)
                     .onAppear { handleMainEntry() }
             }
@@ -123,7 +123,7 @@ final class StageModel {
     }
 
     func advance(to stage: AppStage) {
-        withAnimation(.easeInOut(duration: 0.3)) {
+        withAnimation(MotionSafe.animation(.easeInOut(duration: 0.3), reduced: .easeInOut(duration: 0.2))) {
             appStage = stage
         }
     }
